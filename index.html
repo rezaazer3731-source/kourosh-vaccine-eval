@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f4c5c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ارزیابی واکسیناسیون کوروش" />
+  <title>سامانه ارزیابی اکیپ واکسیناسیون | شرکت دام و طیور کوروش</title>
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <style>
+    :root {
+      --primary: #0f4c5c;
+      --primary-light: #1a6b80;
+      --accent: #e36414;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 92px 0;
+      font-family: 'Tahoma', 'Vazirmatn', 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* App Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, #09323d 100%);
+      color: #ffffff;
+      padding: 16px 16px 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .header-title p {
+      margin: 3px 0 0 0;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .score-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      padding: 6px 12px;
+      text-align: center;
+      min-width: 84px;
+    }
+
+    .score-pill .num {
+      display: block;
+      font-size: 20px;
+      font-weight: bold;
+      line-height: 1.1;
+      color: #fde047;
+    }
+
+    .score-pill .lbl {
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Install Banner */
+    .install-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-right: 4px solid #f59e0b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .install-btn {
+      background: #d97706;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 0 0 12px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge-max {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    /* Form Controls */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #f8fafc;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    /* Checkbox group for vaccine types */
+    .vaccine-types {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .chip-check {
+      flex: 1;
+      min-width: 130px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .chip-check input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+    }
+
+    /* Criterion Items */
+    .criterion {
+      padding: 10px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .criterion:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .crit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .crit-text {
+      font-size: 13px;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .crit-score-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      height: 6px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .quick-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .q-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .q-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: bold;
+    }
+
+    /* Status Box */
+    .status-box {
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-pass {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .status-warn {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .status-fail {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Signature Pad */
+    .sig-wrap {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      background: #f8fafc;
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas#sig-canvas {
+      width: 100%;
+      height: 120px;
+      display: block;
+      touch-action: none;
+    }
+
+    .clear-sig {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+      color: #475569;
+    }
+
+    /* Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      z-index: 50;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .action-grid {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: #ffffff;
+    }
+
+    .btn-share {
+      background: var(--success);
+    }
+
+    .btn-img {
+      background: var(--primary);
+    }
+
+    .btn-pdf {
+      background: var(--accent);
+    }
+
+    /* Modal for fallback image / guide */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-body {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .modal-body img {
+      max-width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+
+    .modal-close {
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* Print / PDF Styling */
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+        font-size: 11px;
+      }
+      .app-header {
+        position: static !important;
+        background: #0f4c5c !important;
+        color: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 10px 14px;
+      }
+      .install-banner,
+      .bottom-bar,
+      .quick-btns,
+      .clear-sig,
+      input[type="range"] {
+        display: none !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        margin-bottom: 8px !important;
+        padding: 10px !important;
+        break-inside: avoid;
+      }
+      .criterion {
+        padding: 4px 0 !important;
+      }
+      .field input,
+      .field select,
+      .field textarea {
+        border: none !important;
+        border-bottom: 1px solid #94a3b8 !important;
+        background: transparent !important;
+        padding: 2px 4px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-row">
+      <div class="header-title">
+        <h1>شرکت دام و طیور کوروش</h1>
+        <p>فرم ارزیابی و امتیازدهی اکیپ واکسیناسیون (توسط مرغدار)</p>
+      </div>
+      <div class="score-pill">
+        <span class="num" id="total-score-display">100</span>
+        <span class="lbl">از ۱۰۰ امتیاز</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="install-banner" id="install-banner">
+      <span>برای دسترسی سریع در فارم، این فرم را روی صفحه اصلی موبایل نصب کنید.</span>
+      <button type="button" class="install-btn" id="btn-install">نصب روی گوشی</button>
+    </div>
+
+    <!-- مشخصات فارم و اکیپ -->
+    <section class="card">
+      <h2 class="card-title">مشخصات فارم، گله و اکیپ واکسیناسیون</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="farmName">نام فارم / مرغدار *</label>
+          <input type="text" id="farmName" placeholder="مثلاً: مرغداری بهارستان - آقای رضایی" />
+        </div>
+        <div class="field">
+          <label for="evalDate">تاریخ واکسیناسیون *</label>
+          <input type="text" id="evalDate" placeholder="مثلاً: ۱۴۰۵/۰۹/۲۳" />
+        </div>
+        <div class="field">
+          <label for="teamLead">نام سرپرست اکیپ واکسیناسیون *</label>
+          <input type="text" id="teamLead" placeholder="نام و نام خانوادگی سرپرست" />
+        </div>
+        <div class="field">
+          <label for="teamCount">تعداد نفرات حاضر در اکیپ</label>
+          <input type="number" id="teamCount" inputmode="numeric" placeholder="مثلاً: ۶ نفر" />
+        </div>
+        <div class="field">
+          <label for="flockInfo">سن گله (روز) و تعداد کل قطعه</label>
+          <input type="text" id="flockInfo" placeholder="مثلاً: ۱۲ روزه - ۲۵,۰۰۰ قطعه" />
+        </div>
+        <div class="field">
+          <label for="vaccineName">نام و برند واکسن(های) مصرفی</label>
+          <input type="text" id="vaccineName" placeholder="مثلاً: دوگانه نیوکاسل-آنفلوآنزا + کلون" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-top: 10px;">
+        <label>روش اجرای واکسیناسیون:</label>
+        <div class="vaccine-types">
+          <label class="chip-check">
+            <input type="checkbox" id="typeInjectable" checked />
+            <span>واکسن تزریقی</span>
+          </label>
+          <label class="chip-check">
+            <input type="checkbox" id="typeEyedrop" checked />
+            <span>واکسن قطره چشمی</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- بخش‌های امتیازدهی -->
+    <div id="criteria-container"></div>
+
+    <!-- جمع‌بندی و تایید مرغدار -->
+    <section class="card">
+      <h2 class="card-title">جمع‌بندی نهایی و نظر مرغدار</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="mortalityCount">تلفات حین واکسیناسیون (قطعه)</label>
+          <input type="number" id="mortalityCount" inputmode="numeric" value="0" min="0" />
+        </div>
+        <div class="field">
+          <label for="workDuration">ساعت شروع و پایان عملیات</label>
+          <input type="text" id="workDuration" placeholder="مثلاً: ۷:۳۰ تا ۱۱:۰۰ صبح" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-top: 10px;">
+        <label for="farmerNotes">توضیحات، نقاط ضعف یا مغایرت‌های مشاهده‌شده توسط مرغدار:</label>
+        <textarea id="farmerNotes" rows="2" placeholder="در صورت وجود نقص در زنجیره سرد، تعویض سرسوزن، هدررفت واکسن یا بی‌نظمی اکیپ اینجا بنویسید..."></textarea>
+      </div>
+
+      <div id="status-box" class="status-box status-pass">
+        <span id="status-text">سطح کیفی عملکرد: عالی</span>
+        <span id="status-score">۱۰۰ / ۱۰۰</span>
+      </div>
+
+      <div class="field" style="margin-top: 12px;">
+        <label>امضای دیجیتال مرغدار / مدیر فارم (با انگشت روی کادر بکشید):</label>
+        <div class="sig-wrap">
+          <canvas id="sig-canvas"></canvas>
+          <button type="button" class="clear-sig" id="btn-clear-sig">پاک کردن امضا</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نوار ابزار پایین -->
+  <div class="bottom-bar">
+    <div class="action-grid">
+      <button type="button" class="btn btn-share" id="btn-share-messenger">
+        <span>ارسال به ایتا / بله</span>
+      </button>
+      <button type="button" class="btn btn-img" id="btn-save-img">
+        <span>دانلود عکس</span>
+      </button>
+      <button type="button" class="btn btn-pdf" id="btn-save-pdf">
+        <span>خروجی PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- مودال نمایش راهنما یا تصویر خروجی -->
+  <div class="modal" id="preview-modal">
+    <div class="modal-body">
+      <h3 style="margin: 0 0 6px 0; font-size: 15px; color: #0f4c5c;" id="modal-title">تصویر گزارش آماده ارسال</h3>
+      <p style="margin: 0; font-size: 12.5px; color: #475569;" id="modal-desc">
+        تصویر زیر ذخیره شد. اکنون می‌توانید آن را در پیام‌رسان‌های ایتا، بله یا روبیکا برای کارشناس شرکت دام و طیور کوروش ارسال نمایید.
+      </p>
+      <img id="generated-report-img" src="" alt="گزارش ارزیابی واکسیناسیون" />
+      <div>
+        <button type="button" class="modal-close" id="btn-close-modal">بستن پنجره</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. PWA Manifest Injection for Mobile Installation
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f4c5c"/><text x="96" y="112" font-size="72" text-anchor="middle" fill="#fde047" font-family="Tahoma,sans-serif" font-weight="bold">✓</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
+      const manifest = {
+        name: "ارزیابی اکیپ واکسیناسیون - شرکت دام و طیور کوروش",
+        short_name: "ارزیابی واکسیناسیون",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f1f5f9",
+        theme_color: "#0f4c5c",
+        icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+    })();
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    document.getElementById('btn-install').addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        alert('برای نصب روی گوشی:\n• در اندروید (کروم): روی سه نقطه بالای مرورگر بزنید و گزینه «Add to Home screen» یا «نصب برنامه» را انتخاب کنید.\n• در آیفون (سافاری): دکمه Share پایین صفحه را بزنید و گزینه «Add to Home Screen» را انتخاب نمایید.');
+      }
+    });
+
+    // 2. Criteria Data (100 Points Total)
+    const sections = [
+      {
+        title: "الف) امنیت زیستی، نظم و آماده‌سازی اولیه",
+        max: 20,
+        items: [
+          { id: "c1", text: "حضور به‌موقع اکیپ طبق زمان هماهنگ‌شده و تکمیل بودن نفرات تا پایان کار", max: 7, val: 7 },
+          { id: "c2", text: "رعایت قرنطینه و بهداشت (لباس کار تمیز، چکمه ضدعفونی‌شده و دستکش)", max: 8, val: 8 },
+          { id: "c3", text: "نظم در چیدمان کارتن‌ها و ایجاد کمترین استرس هنگام جمع‌آوری جوجه‌ها", max: 5, val: 5 }
+        ]
+      },
+      {
+        title: "ب) حفظ زنجیره سرد و آماده‌سازی واکسن",
+        max: 20,
+        items: [
+          { id: "c4", text: "نگهداری ویال‌های واکسن در یخدان استاندارد حاوی آیس‌پک کافی تا لحظه مصرف", max: 10, val: 10 },
+          { id: "c5", text: "رعایت اصول حل کردن واکسن (عدم ایجاد کف، دوری از نور و مصرف در زمان مجاز)", max: 10, val: 10 }
+        ]
+      },
+      {
+        title: "پ) دقت فنی در اجرای واکسن تزریقی و قطره چشمی",
+        max: 45,
+        items: [
+          { id: "c6", text: "کالیبراسیون و تنظیم دقیق دوز سرنگ اتوماتیک / قطره‌چکان و کنترل حجم مصرفی", max: 10, val: 10 },
+          { id: "c7", text: "تعویض به‌موقع سرسوزن (حداکثر هر ۵۰۰ تا ۱۰۰۰ قطعه) و استریل بودن تجهیزات", max: 10, val: 10 },
+          { id: "c8", text: "صحت محل و زاویه تزریق (پشت گردن/سینه بدون آسیب به عضله، نخاع یا خروج مایع)", max: 10, val: 10 },
+          { id: "c9", text: "دقت در قطره چشمی (چکاندن کامل در چشم و اطمینان از پلک زدن و جذب قطره)", max: 10, val: 10 },
+          { id: "c10", text: "پرهیز از هدررفت واکسن، جاانداختن جوجه‌ها و عدم تزریق تکراری", max: 5, val: 5 }
+        ]
+      },
+      {
+        title: "ت) سلامت گله و پاکسازی پایان کار",
+        max: 15,
+        items: [
+          { id: "c11", text: "رفتار آرام با پرنده و به حداقل رساندن تلفات، لنگش یا آسیب فیزیکی", max: 10, val: 10 },
+          { id: "c12", text: "جمع‌آوری ایمن ویال‌های خالی، سرسوزن‌های مصرف‌شده و تحویل گزارش نهایی", max: 5, val: 5 }
+        ]
+      }
+    ];
+
+    const container = document.getElementById('criteria-container');
+
+    function renderCriteria() {
+      container.innerHTML = '';
+      sections.forEach((sec) => {
+        const card = document.createElement('section');
+        card.className = 'card';
+        let html = `<h2 class="card-title"><span>${sec.title}</span><span class="badge-max">${sec.max} امتیاز</span></h2>`;
+        sec.items.forEach((item) => {
+          html += `
+            <div class="criterion">
+              <div class="crit-header">
+                <span class="crit-text">${item.text}</span>
+                <span class="crit-score-badge" id="badge-${item.id}">${item.val} از ${item.max}</span>
+              </div>
+              <div class="slider-row">
+                <input type="range" min="0" max="${item.max}" step="1" value="${item.val}" data-id="${item.id}" />
+                <div class="quick-btns">
+                  <button type="button" class="q-btn ${item.val === 0 ? 'active' : ''}" data-set="0" data-id="${item.id}">۰</button>
+                  <button type="button" class="q-btn ${item.val === Math.floor(item.max / 2) ? 'active' : ''}" data-set="${Math.floor(item.max / 2)}" data-id="${item.id}">نصف</button>
+                  <button type="button" class="q-btn ${item.val === item.max ? 'active' : ''}" data-set="${item.max}" data-id="${item.id}">کامل</button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        card.innerHTML = html;
+        container.appendChild(card);
+      });
+
+      // Attach listeners
+      container.querySelectorAll('input[type="range"]').forEach((slider) => {
+        slider.addEventListener('input', (e) => {
+          updateScore(e.target.dataset.id, parseInt(e.target.value, 10));
+        });
+      });
+
+      container.querySelectorAll('.q-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const id = e.target.dataset.id;
+          const val = parseInt(e.target.dataset.set, 10);
+          updateScore(id, val);
+        });
+      });
+    }
+
+    function updateScore(id, newVal) {
+      sections.forEach((sec) => {
+        sec.items.forEach((item) => {
+          if (item.id === id) {
+            item.val = newVal;
+            document.getElementById(`badge-${id}`).textContent = `${newVal} از ${item.max}`;
+            const slider = container.querySelector(`input[data-id="${id}"]`);
+            if (slider) slider.value = newVal;
+            const btns = container.querySelectorAll(`.q-btn[data-id="${id}"]`);
+            btns.forEach((b) => {
+              b.classList.toggle('active', parseInt(b.dataset.set, 10) === newVal);
+            });
+          }
+        });
+      });
+      recalculateTotal();
+    }
+
+    function getTotalScore() {
+      let sum = 0;
+      sections.forEach((sec) => sec.items.forEach((i) => (sum += i.val)));
+      return sum;
+    }
+
+    function getDecisionInfo(total) {
+      if (total >= 85) {
+        return {
+          cls: 'status-pass',
+          short: 'عالی (عملکرد کاملاً مطلوب و استاندارد)',
+          detail: 'عملکرد عالی — رعایت کامل اصول فنی و بهداشتی واکسیناسیون'
+        };
+      } else if (total >= 70) {
+        return {
+          cls: 'status-warn',
+          short: 'قابل قبول (دارای نواقص جزئی)',
+          detail: 'عملکرد قابل قبول — نیازمند اصلاح موارد جزئی ثبت‌شده'
+        };
+      } else {
+        return {
+          cls: 'status-fail',
+          short: 'ضعیف (نیازمند بررسی کارشناس فنی)',
+          detail: 'عملکرد ضعیف — وجود مغایرت‌های جدی فنی و بهداشتی'
+        };
+      }
+    }
+
+    function recalculateTotal() {
+      const total = getTotalScore();
+      document.getElementById('total-score-display').textContent = total;
+      document.getElementById('status-score').textContent = `${total} / ۱۰۰`;
+
+      const box = document.getElementById('status-box');
+      const info = getDecisionInfo(total);
+      box.className = `status-box ${info.cls}`;
+      document.getElementById('status-text').textContent = `سطح کیفی: ${info.short}`;
+    }
+
+    renderCriteria();
+    recalculateTotal();
+
+    // 3. Signature Pad
+    const sigCanvas = document.getElementById('sig-canvas');
+    const sigCtx = sigCanvas.getContext('2d');
+    let drawing = false;
+
+    function resizeSigCanvas() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = sigCanvas.getBoundingClientRect();
+      sigCanvas.width = rect.width * ratio;
+      sigCanvas.height = rect.height * ratio;
+      sigCtx.scale(ratio, ratio);
+      sigCtx.lineWidth = 2.2;
+      sigCtx.lineCap = 'round';
+      sigCtx.strokeStyle = '#0f172a';
+    }
+    window.addEventListener('resize', resizeSigCanvas);
+    resizeSigCanvas();
+
+    function getPos(e) {
+      const rect = sigCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    sigCanvas.addEventListener('pointerdown', (e) => {
+      drawing = true;
+      const p = getPos(e);
+      sigCtx.beginPath();
+      sigCtx.moveTo(p.x, p.y);
+    });
+    sigCanvas.addEventListener('pointermove', (e) => {
+      if (!drawing) return;
+      const p = getPos(e);
+      sigCtx.lineTo(p.x, p.y);
+      sigCtx.stroke();
+    });
+    window.addEventListener('pointerup', () => {
+      drawing = false;
+    });
+
+    document.getElementById('btn-clear-sig').addEventListener('click', () => {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    });
+
+    // 4. Generate High-Resolution Summary Report Image for Eitaa / Bale / Print
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      let currentY = y;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, currentY);
+          line = words[n] + ' ';
+          currentY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, currentY);
+      return currentY + lineHeight;
+    }
+
+    async function generateReportImageBlob() {
+      const W = 1080;
+      const H = 1660;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      ctx.direction = 'rtl';
+
+      // White background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer Border
+      ctx.strokeStyle = '#0f4c5c';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      // Header Banner
+      ctx.fillStyle = '#0f4c5c';
+      ctx.fillRect(24, 24, W - 48, 125);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'right';
+      ctx.font = 'bold 34px Tahoma, sans-serif';
+      ctx.fillText('شرکت دام و طیور کوروش', W - 56, 78);
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 23px Tahoma, sans-serif';
+      ctx.fillText('گزارش رسمی ارزیابی و امتیازدهی اکیپ واکسیناسیون (تاییدیه مرغدار)', W - 56, 122);
+
+      // Score Badge in Header
+      const total = getTotalScore();
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(52, 42, 185, 88);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 42px Tahoma, sans-serif';
+      ctx.fillText(`${total} / 100`, 144, 92);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '18px Tahoma, sans-serif';
+      ctx.fillText('امتیاز نهایی', 144, 120);
+
+      // Metadata Section
+      const farmName = document.getElementById('farmName').value.trim() || '---';
+      const evalDate = document.getElementById('evalDate').value.trim() || '---';
+      const teamLead = document.getElementById('teamLead').value.trim() || '---';
+      const teamCount = document.getElementById('teamCount').value.trim() || '---';
+      const flockInfo = document.getElementById('flockInfo').value.trim() || '---';
+      const vaccineName = document.getElementById('vaccineName').value.trim() || '---';
+      const vTypes = [];
+      if (document.getElementById('typeInjectable').checked) vTypes.push('تزریقی');
+      if (document.getElementById('typeEyedrop').checked) vTypes.push('قطره چشمی');
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(46, 170, W - 92, 165);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(46, 170, W - 92, 165);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 21px Tahoma, sans-serif';
+      ctx.fillText(`نام فارم / مرغدار: ${farmName}`, W - 66, 208);
+      ctx.fillText(`تاریخ واکسیناسیون: ${evalDate}`, 470, 208);
+
+      ctx.fillText(`سرپرست اکیپ: ${teamLead}`, W - 66, 250);
+      ctx.fillText(`تعداد نفرات اکیپ: ${teamCount}`, 470, 250);
+
+      ctx.fillText(`مشخصات گله: ${flockInfo}`, W - 66, 292);
+      ctx.fillText(`نوع واکسیناسیون: ${vTypes.join(' و ') || '---'}`, 470, 292);
+
+      ctx.font = '19px Tahoma, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.fillText(`نام واکسن(ها): ${vaccineName}`, W - 66, 324);
+
+      // Table Header
+      let y = 360;
+      ctx.fillStyle = '#0f4c5c';
+      ctx.fillRect(46, y, W - 92, 44);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 20px Tahoma, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('شاخص ارزیابی عملکرد اکیپ', W - 66, y + 29);
+      ctx.textAlign = 'center';
+      ctx.fillText('امتیاز کسب‌شده', 135, y + 29);
+
+      y += 44;
+      let idx = 1;
+      sections.forEach((sec) => {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(46, y, W - 92, 36);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 19px Tahoma, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(sec.title, W - 66, y + 25);
+        y += 36;
+
+        sec.items.forEach((item) => {
+          ctx.fillStyle = idx % 2 === 0 ? '#f8fafc' : '#ffffff';
+          ctx.fillRect(46, y, W - 92, 46);
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(46, y, W - 92, 46);
+
+          ctx.fillStyle = '#1e293b';
+          ctx.font = '18.5px Tahoma, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${idx}. ${item.text}`, W - 64, y + 30);
+
+          ctx.fillStyle = item.val < item.max ? '#b91c1c' : '#15803d';
+          ctx.font = 'bold 20px Tahoma, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${item.val} از ${item.max}`, 135, y + 30);
+
+          y += 46;
+          idx++;
+        });
+      });
+
+      // Summary & Decision Box
+      y += 16;
+      const decision = getDecisionInfo(total);
+      ctx.fillStyle = total >= 85 ? '#dcfce7' : total >= 70 ? '#fef3c7' : '#fee2e2';
+      ctx.fillRect(46, y, W - 92, 62);
+      ctx.strokeStyle = total >= 85 ? '#15803d' : total >= 70 ? '#b45309' : '#b91c1c';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(46, y, W - 92, 62);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 21px Tahoma, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`نتیجه نهایی: ${decision.detail}`, W - 66, y + 39);
+
+      y += 80;
+      const mortality = document.getElementById('mortalityCount').value || '0';
+      const duration = document.getElementById('workDuration').value.trim() || '---';
+      const notes = document.getElementById('farmerNotes').value.trim() || 'موردی ثبت نشده است.';
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 19px Tahoma, sans-serif';
+      ctx.fillText(`تلفات حین واکسیناسیون: ${mortality} قطعه   |   زمان اجرا: ${duration}`, W - 56, y + 20);
+
+      ctx.font = '18.5px Tahoma, sans-serif';
+      y = wrapCanvasText(ctx, `توضیحات مرغدار: ${notes}`, W - 56, y + 54, W - 112, 28);
+
+      // Signature area at bottom
+      const sigY = H - 175;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(56, sigY, 340, 120);
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 17px Tahoma, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('امضای مرغدار / مدیر فارم', 226, sigY + 24);
+      ctx.drawImage(sigCanvas, 66, sigY + 30, 320, 82);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '17px Tahoma, sans-serif';
+      ctx.fillText('این برگه جهت ثبت کیفیت اجرای واکسیناسیون به واحد فنی شرکت دام و طیور کوروش ارسال می‌گردد.', W - 56, sigY + 65);
+      ctx.fillText(`امتیاز کل: ${total} از ۱۰۰`, W - 56, sigY + 100);
+
+      return new Promise((resolve) => canvas.toBlob(resolve, 'image/png', 0.95));
+    }
+
+    function buildSummaryText() {
+      const farmName = document.getElementById('farmName').value.trim() || 'ثبت نشده';
+      const evalDate = document.getElementById('evalDate').value.trim() || 'ثبت نشده';
+      const teamLead = document.getElementById('teamLead').value.trim() || 'ثبت نشده';
+      const total = getTotalScore();
+      const decision = getDecisionInfo(total);
+      const notes = document.getElementById('farmerNotes').value.trim();
+
+      let txt = `📋 *فرم ارزیابی اکیپ واکسیناسیون - شرکت دام و طیور کوروش*\n`;
+      txt += `🏡 فارم/مرغدار: ${farmName}\n`;
+      txt += `📅 تاریخ: ${evalDate}\n`;
+      txt += `👷 سرپرست اکیپ: ${teamLead}\n`;
+      txt += `⭐ امتیاز کل: *${total} از ۱۰۰*\n`;
+      txt += `📊 سطح کیفی: ${decision.short}\n`;
+      if (notes) txt += `📝 توضیحات: ${notes}\n`;
+      return txt;
+    }
+
+    // 5. Share to Eitaa / Bale / Messengers
+    document.getElementById('btn-share-messenger').addEventListener('click', async () => {
+      const blob = await generateReportImageBlob();
+      const file = new File([blob], 'Kourosh_Vaccination_Evaluation.png', { type: 'image/png' });
+      const text = buildSummaryText();
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: 'ارزیابی اکیپ واکسیناسیون - شرکت دام و طیور کوروش',
+            text: text,
+            files: [file]
+          });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      // Fallback: Download image + show modal for easy sharing in Eitaa/Bale
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Kourosh_Vaccination_Evaluation.png';
+      a.click();
+
+      document.getElementById('generated-report-img').src = url;
+      document.getElementById('preview-modal').classList.add('open');
+    });
+
+    // Save Image Directly
+    document.getElementById('btn-save-img').addEventListener('click', async () => {
+      const blob = await generateReportImageBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Kourosh_Vaccination_Evaluation.png';
+      a.click();
+
+      document.getElementById('generated-report-img').src = url;
+      document.getElementById('preview-modal').classList.add('open');
+    });
+
+    // Save PDF via Print
+    document.getElementById('btn-save-pdf').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      document.getElementById('preview-modal').classList.remove('open');
+    });
+  </script>
+</body>
+</html>
